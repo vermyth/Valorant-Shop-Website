@@ -1,0 +1,172 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Summary</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background-image: url(summary3.png);
+  background-attachment: fixed;  /* Makes background stay fixed while scrolling */
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  min-height: 100vh;
+  color: #fff;
+  margin: 0;
+  padding: 0;
+}
+nav {
+  background: rgba(255,255,255,0.15);
+  padding: 15px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 15px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+nav a:hover {
+  color: #00bcd4;
+}
+
+.summary {
+  max-width: 700px;
+  background: rgba(255,255,255,0.15);
+  margin: 60px auto;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.summary h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.section {
+  margin-bottom: 25px;
+}
+.section h3 {
+  border-bottom: 2px solid rgba(255,255,255,0.2);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+.info p, .items p {
+  margin: 6px 0;
+}
+.items ul {
+  list-style: none;
+  padding: 0;
+}
+.items li {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.2);
+  padding-bottom: 6px;
+}
+.total {
+  text-align: right;
+  font-weight: bold;
+  font-size: 1.2em;
+  margin-top: 15px;
+}
+.order-card {
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 25px;
+}
+.date {
+  text-align: right;
+  font-size: 0.9em;
+  opacity: 0.8;
+  margin-bottom: 10px;
+}
+.no-orders {
+  text-align: center;
+  opacity: 0.8;
+  font-style: italic;
+}
+</style>
+</head>
+<body>
+  <nav>
+    <a href="store.html">Home</a>
+    <a href="myinfo.html">My Info</a> 
+      <a href="cart.html">Cart</a>
+    <a href="summary.html">Orders</a>
+  </nav>
+
+  <div class="summary">
+    <h2>🧾 Order Summary</h2>
+    <button onclick="clearOrders()" style="width: 100%; padding: 10px; margin-bottom: 20px; background: #ff5252; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Clear All Orders</button>
+    <div id="orders-container"></div>
+  </div>
+
+<script>
+function clearOrders() {
+  if (!confirm('Are you sure you want to clear all orders? This cannot be undone.')) return;
+  localStorage.removeItem('confirmedOrders');
+ // localStorage.removeItem('allOrders'); to also clear the My Info Order Summary
+  loadOrders();
+}
+
+function loadOrders() {
+  const container = document.getElementById('orders-container');
+  const allOrders = JSON.parse(localStorage.getItem('confirmedOrders')) || [];
+
+  container.innerHTML = '';
+
+  if (allOrders.length === 0) {
+    container.innerHTML = '<p class="no-orders">No orders found.</p>';
+    return;
+  }
+
+  allOrders.forEach(order => {
+    const div = document.createElement('div');
+    div.classList.add('order-card');
+
+    let total = 0;
+    order.items.forEach(item => {
+      total += item.price * (item.qty || 1);
+    });
+
+    // Get user info from localStorage
+    const userInfo = JSON.parse(localStorage.getItem('user')) || {};
+    
+    div.innerHTML = `
+      <div class="date">🕒 ${order.date}</div>
+      <div class="section info">
+        <h3>Delivery Information</h3>
+        <p><strong>Name:</strong> ${order.user.name}</p>
+        <p><strong>Email:</strong> ${userInfo.email || order.user.email}</p>
+        <p><strong>Phone:</strong> ${order.user.contact}</p>
+      </div>
+
+      <div class="section items">
+        <h3>Ordered Items</h3>
+        <ul>
+          ${order.items.map(item => `
+            <li>
+              <span>${item.name} (x${item.qty || 1})</span>
+              <span>₱${(item.price * (item.qty || 1)).toLocaleString()}</span>
+            </li>
+          `).join('')}
+        </ul>
+        <p class="total">Total: ₱${total.toLocaleString()}</p>
+      </div>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+loadOrders();
+</script>
+</body>
+</html>

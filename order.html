@@ -1,0 +1,159 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm Order</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background-image: url(summary3.png);
+  background-attachment: fixed;  /* Makes background stay fixed while scrolling */
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  min-height: 100vh;
+  color: #fff;
+  margin: 0;
+  padding: 0;
+}
+nav {
+  background: rgba(255,255,255,0.15);
+  padding: 15px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 15px;
+  font-weight: 600;
+}
+.order {
+  max-width: 450px;
+  background: rgba(255,255,255,0.15);
+  margin: 60px auto;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.order h2 {
+  text-align: center;
+}
+.order ul {
+  list-style: none;
+  padding: 0;
+}
+.order li {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.total {
+  text-align: center;
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 18px;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 20px;
+  border: none;
+  background: #00e676;
+  color: #000;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover {
+  background: #00c853;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <a href="store.html">Home</a>
+  <a href="valorantpoints.html">Valorant Points</a>
+  <a href="kingdompoints.html">Kingdom Credits</a>
+  <a href="skins.html">Skins</a>
+  <a href="bundleskins.html">Bundle Skins</a>
+</nav>
+
+<div class="order">
+  <h2>Confirm Your Order</h2>
+  <ul id="order-items"></ul>
+  <p class="total">Total: ₱<span id="total">0</span></p>
+  <button onclick="confirmOrder()">Confirm Order</button>
+  <button style="background:#ff5252;margin-top:10px;" onclick="clearCurrentOrder()">Clear Order</button>
+</div>
+
+<script>
+function renderOrder() {
+  const cart = JSON.parse(localStorage.getItem('cart')) || [];
+  const list = document.getElementById('order-items');
+  const totalEl = document.getElementById('total');
+  list.innerHTML = '';
+  let total = 0;
+
+  cart.forEach(item => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${item.name}</span><span>₱${item.price}</span>`;
+    list.appendChild(li);
+    total += item.price;
+  });
+
+  totalEl.textContent = total;
+}
+
+function confirmOrder() {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+
+  const name = localStorage.getItem("profileName") || "Unknown";
+  const address = localStorage.getItem("profileAddress") || "Not set";
+  const contact = localStorage.getItem("profileContact") || "Not set";
+  const email = localStorage.getItem("profileEmail") || "Not set";
+
+
+  const newOrder = {
+    user: { name, address, contact, email },
+    items: cart,
+    date: new Date().toLocaleString()
+  };
+
+  // Save to confirmedOrders for order history
+  let confirmedOrders = JSON.parse(localStorage.getItem("confirmedOrders")) || [];
+  confirmedOrders.push(newOrder);
+  localStorage.setItem("confirmedOrders", JSON.stringify(confirmedOrders));
+
+  // Save to allOrders for My Info page
+  let allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+  cart.forEach(item => {
+    allOrders.push({
+      name: item.name,
+      price: item.price,
+      date: new Date().toLocaleString()
+    });
+  });
+  localStorage.setItem("allOrders", JSON.stringify(allOrders));
+
+
+  localStorage.removeItem("cart");
+
+  alert("✅ Order confirmed!");
+  history.back();
+}
+
+renderOrder();
+</script>
+
+</body>
+</html>

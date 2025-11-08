@@ -1,0 +1,285 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Cart</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background-image: url(cart3.png);
+  background-attachment: fixed;  /* Makes background stay fixed while scrolling */
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  min-height: 100vh;
+  color: #fff;
+  margin: 0;
+  padding: 0;
+}
+nav {
+  background: rgba(255,255,255,0.15);
+  padding: 15px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 15px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+nav a:hover {
+  color: #00bcd4;
+}
+.cart {
+  max-width: 500px;
+  background: rgba(255,255,255,0.15);
+  margin: 60px auto;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.cart h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.cart ul {
+  list-style: none;
+  padding: 0;
+}
+.cart li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 10px;
+}
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.qty-btn {
+  background: #00bcd4;
+  border: none;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.3s;
+}
+.qty-btn:hover {
+  background: #0288d1;
+}
+.remove-btn {
+  background: #e53935;
+  border: none;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.remove-btn:hover {
+  background: #c62828;
+}
+.total {
+  text-align: center;
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+.clear-btn {
+  background: #ff5252;
+  color: white;
+}
+.clear-btn:hover {
+  background: #d32f2f;
+}
+.order-btn {
+  background: #00e676;
+  color: #000;
+}
+.order-btn:hover {
+  background: #00c853;
+}
+.buyall-btn {
+  background: #00bcd4;
+  color: #fff;
+}
+.buyall-btn:hover {
+  background: #0097a7;
+}
+</style>
+</head>
+
+<body>
+  <nav>
+    <a href="store.html">Home</a>
+    <a href="myinfo.html">My Info</a>
+    <a href="cart.html">Cart</a>
+    <a href="summary.html">Orders</a>
+  </nav>
+
+  <div class="cart">
+    <h2>Your Cart</h2>
+    <ul id="cart-items"></ul>
+    <p class="total">Total: ₱<span id="total">0</span></p>
+
+    <div class="actions">
+      <button class="order-btn" onclick="orderNow()">Order Now</button>
+      <button class="buyall-btn" onclick="buyAll()">Buy All</button>
+      <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+    </div>
+  </div>
+
+<script>
+function renderCart() {
+  // Load and normalize the cart: ensure price and qty are numbers and default qty to 1
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  let changed = false;
+  cart = cart.map(item => {
+    const normalized = Object.assign({}, item);
+    normalized.price = Number(item.price) || 0;
+    normalized.qty = Number(item.qty) || 1; // default to 1 if missing/invalid
+    if (normalized.price !== item.price || normalized.qty !== item.qty) changed = true;
+    return normalized;
+  });
+  if (changed) localStorage.setItem('cart', JSON.stringify(cart));
+
+  const list = document.getElementById('cart-items');
+  const totalEl = document.getElementById('total');
+  list.innerHTML = '';
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <div class="item-info">
+        <strong>${item.name}</strong>
+        <small>₱${item.price.toLocaleString()}</small>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty(${index}, -1)">−</button>
+        <span>${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+      </div>
+      <button class="remove-btn" onclick="removeItem(${index})">×</button>
+    `;
+    list.appendChild(li);
+    total += item.price * item.qty;
+  });
+
+  totalEl.textContent = total.toLocaleString();
+}
+
+function clearCart() {
+  if (confirm("Are you sure you want to clear your cart?")) {
+    localStorage.removeItem('cart');
+    renderCart();
+  }
+}
+
+function removeItem(index) {
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  cart.splice(index, 1);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function changeQty(index, delta) {
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  if (!cart[index]) return; // index out-of-range guard
+  cart[index].qty = (Number(cart[index].qty) || 0) + delta;
+  if (cart[index].qty < 1) cart[index].qty = 1;
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function orderNow() {
+  const cart = JSON.parse(localStorage.getItem('cart')) || [];
+  if (cart.length === 0) {
+    alert("🛒 Your cart is empty!");
+    return;
+  }
+  window.location.href = "order.html";
+}
+
+function buyAll() {
+  const cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+  if (cart.length === 0) {
+    alert("🛒 Your cart is empty!");
+    return;
+  }
+
+  // ✅ Get correct user info
+  const savedUser = JSON.parse(localStorage.getItem("user"));
+  const userName = localStorage.getItem("profileName");
+  const userAddress = localStorage.getItem("profileAddress");
+  const userContact = localStorage.getItem("profileContact");
+
+  // ✅ Check if user info exists
+  if (!savedUser || !userName || !userAddress || !userContact) {
+    alert("⚠️ Please complete your profile information first!");
+    window.location.href = "myinfo.html";
+    return;
+  }
+
+  // ✅ Correct format needed by summary.html
+  const orderUser = {
+    name: userName,
+    email: savedUser.email,
+    contact: userContact,
+    address: userAddress
+  };
+
+  // ✅ Save order
+  const confirmedOrders = JSON.parse(localStorage.getItem("confirmedOrders")) || [];
+
+  const newOrder = {
+    date: new Date().toLocaleString(),
+    items: cart,
+    user: orderUser
+  };
+
+  confirmedOrders.push(newOrder);
+  localStorage.setItem("confirmedOrders", JSON.stringify(confirmedOrders));
+
+  // ✅ Clear cart after order
+  localStorage.removeItem("cart");
+
+  alert("✅ Order placed successfully!");
+  window.location.href = "summary.html";
+}
+
+
+
+renderCart();
+</script>
+</body>
+</html>
